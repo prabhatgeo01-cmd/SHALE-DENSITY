@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Shale Density Calculator | Prabhat Geo</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--line:#2b3b55;--text:#edf3ff;--muted:#9eacc2;--accent:#55a6ff;--green:#38d39f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a3150 0,transparent 36%),var(--bg);font-family:Arial,Segoe UI,sans-serif;color:var(--text);padding:22px 14px 40px}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.brand{font-size:13px;letter-spacing:1.7px;color:var(--accent);font-weight:800}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:20px}
+h1{font-size:clamp(27px,5vw,38px);margin:8px 0}.intro{color:var(--muted);line-height:1.55;margin:0 0 20px}
+.card{background:linear-gradient(145deg,#17243a,#0f192a);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 14px 35px #0003}
+h2{font-size:17px;margin:0 0 15px;display:flex;align-items:center;gap:9px}.num{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#214a78;color:#a9d4ff;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+input{width:100%;padding:13px 12px;background:#0c1626;border:1px solid #354965;border-radius:10px;color:var(--text);font-size:16px;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #55a6ff22}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}button{border:0;border-radius:11px;padding:14px;font-weight:800;font-size:14px;cursor:pointer}.primary{background:linear-gradient(90deg,#2585e8,#53a9ff);color:#061426}.reset{background:#24344c;color:#dce8f8}
+.result{display:none}.result.show{display:block}.answer{background:linear-gradient(120deg,#103b38,#12302f);border:1px solid #246d60;border-radius:14px;padding:18px;margin-bottom:15px}.answer span{font-size:12px;color:#a8d8ce;text-transform:uppercase;letter-spacing:1px}.answer strong{display:block;font-size:clamp(30px,7vw,42px);margin-top:5px;color:#71f0c5}.calc-lines{font-size:14px;line-height:1.9;color:#d8e3f2}.calc-lines b{color:white}
+.error{display:none;background:#3a1d26;border:1px solid #85404b;color:#ffd4d9;border-radius:10px;padding:12px;margin-top:12px;font-size:13px}
+.info{border:1px solid #28517b;background:#10263d;color:#c8e2ff;border-radius:12px;padding:13px;font-size:12px;line-height:1.6;margin-top:14px}.formula{font-family:Consolas,monospace;background:#0b1728;border:1px solid var(--line);border-radius:9px;padding:12px;color:#b9dcff;margin:9px 0;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:13px;line-height:1.6}footer{text-align:center;color:#71819a;font-size:12px;margin-top:24px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:16px}.top{align-items:flex-start;flex-direction:column}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div class="brand">PRABHAT GEO • FIELD TOOLS</div><div class="tag">OFI LAB CALCULATOR</div></div>
+<h1>Shale Density Calculator</h1>
+<p class="intro">Buoyancy Method · Enter the actual balance display readings. For sample readings, enter the combined spoon-stand + shale reading. No manual subtraction needed.</p>
+
+<section class="card">
+<h2><span class="num">1</span> Empty Spoon Stand Readings</h2>
+<div class="grid">
+<div class="field"><label for="standAir">Empty stand in air (Wss) · gm</label><input id="standAir" type="number" min="0" step="any" placeholder="e.g. 68.61"></div>
+<div class="field"><label for="standWater">Empty stand in water (Wsw) · gm</label><input id="standWater" type="number" min="0" step="any" placeholder="e.g. 68.08"></div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="num">2</span> Combined Stand + Shale Readings</h2>
+<div class="grid">
+<div class="field"><label for="combinedAir">Stand + shale in air · gm</label><input id="combinedAir" type="number" min="0" step="any" placeholder="Enter direct balance reading"><small>Do not subtract the empty stand.</small></div>
+<div class="field"><label for="combinedWater">Stand + shale in water · gm</label><input id="combinedWater" type="number" min="0" step="any" placeholder="Enter direct balance reading"><small>Do not subtract the empty stand.</small></div>
+</div>
+<div class="actions"><button class="primary" onclick="calculate()">CALCULATE DENSITY</button><button class="reset" onclick="clearAll()">RESET</button></div>
+<div class="error" id="error" role="alert"></div>
+</section>
+
+<section class="card result" id="result" aria-live="polite">
+<h2><span class="num">3</span> Calculation Result</h2>
+<div class="answer"><span>Calculated shale density</span><strong id="density">—</strong></div>
+<div class="calc-lines" id="steps"></div>
+</section>
+
+<section class="card">
+<h2><span class="num">i</span> How the calculator works</h2>
+<div class="formula">Sample weight in air = (Stand + Sample in air) − Empty stand in air</div>
+<div class="formula">Sample apparent weight in water = (Stand + Sample in water) − Empty stand in water</div>
+<div class="formula">Density = Sample air weight ÷ (Sample air weight − Sample water weight)</div>
+<p class="muted">The stand correction is handled automatically by subtracting the corresponding empty-stand reading from each combined reading.</p>
+<div class="info"><b>Important:</b> Keep the stand and balance arrangement identical for the empty-stand and combined readings. The stand must be in the same immersion position for both water readings. Enter all four displayed readings in grams. This direct-reading version assumes the balance display is not tared between these measurements.</div>
+</section>
+<footer>For training and laboratory practice · Prabhat Geo</footer>
+</main>
+<script>
+const ids=['standAir','standWater','combinedAir','combinedWater'];
+function calculate(){
+ const err=document.getElementById('error'),res=document.getElementById('result');err.style.display='none';res.classList.remove('show');
+ const v={};
+ for(const id of ids){const el=document.getElementById(id);if(el.value.trim()===''||!Number.isFinite(Number(el.value))||Number(el.value)<0){err.textContent='Enter a valid non-negative balance reading in all four fields.';err.style.display='block';el.focus();return;}v[id]=Number(el.value);}
+ const sampleAir=v.combinedAir-v.standAir;
+ const sampleWater=v.combinedWater-v.standWater;
+ const displaced=sampleAir-sampleWater;
+ if(sampleAir<=0){err.textContent='Combined air reading must be greater than the empty stand air reading. Check your entries.';err.style.display='block';return;}
+ if(sampleWater<0){err.textContent='Combined water reading is lower than the empty stand water reading. Check the setup and readings.';err.style.display='block';return;}
+ if(displaced<=0){err.textContent='Sample air weight minus sample apparent water weight must be greater than zero. Check readings and immersion setup.';err.style.display='block';return;}
+ const density=sampleAir/displaced;
+ document.getElementById('density').textContent=density.toFixed(2)+' gm/cc';
+ document.getElementById('steps').innerHTML=
+ `Sample weight in air = ${v.combinedAir.toFixed(3)} − ${v.standAir.toFixed(3)} = <b>${sampleAir.toFixed(3)} gm</b><br>`+
+ `Sample apparent weight in water = ${v.combinedWater.toFixed(3)} − ${v.standWater.toFixed(3)} = <b>${sampleWater.toFixed(3)} gm</b><br>`+
+ `Buoyant loss of sample = ${sampleAir.toFixed(3)} − ${sampleWater.toFixed(3)} = <b>${displaced.toFixed(3)} gm</b><br>`+
+ `Density = ${sampleAir.toFixed(3)} ÷ ${displaced.toFixed(3)} = <b>${density.toFixed(4)} gm/cc</b>`;
+ res.classList.add('show');res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function clearAll(){ids.forEach(id=>document.getElementById(id).value='');document.getElementById('error').style.display='none';document.getElementById('result').classList.remove('show');}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')calculate();});
+</script>
+</body></html>
